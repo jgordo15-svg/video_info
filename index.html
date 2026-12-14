@@ -8,19 +8,31 @@
 
 <body>
         <h1>Video info</h1>
-
-        <div>
-            <label for="">
-                select a Video
-            </label>
-            <button type="submit">Get Info!</button>
-        </div>
+<button id="selectFile">Select a video file</button>
+<h2 id="result"></h2>
        
 </body>
 </html>
 
 <script>
-    document.querySelector('form').addEventListener('submit',(event)=>{
-        event.preventDefault();
-    })
+    const electron = require('electron');
+    const { ipcRenderer } = electron;
+    const remote = require('electron/remote')
+    const {dialog} = remote;
+    document.querySelector('#selectFile').addEventListener('click', async()=>{
+        const file = await dialog.showOpenDialog({
+            properties: ['openFile'],
+            filters: [
+                { name: 'Videos', extensions: ['mp4', 'avi', 'mkv', 'wmv'] }
+            ]
+        });
+        if (!file.canceled && file.filePaths.length > 0) {
+            const path = file.filePaths[0];
+            ipcRenderer.send('video:submit', path);
+            console.log('Selected file path:', path);
+        }
+    });
+    ipcRenderer.on('video:durationAnalyzed', (event, duration) => {
+        document.getElementById('results').textContent = `Video duration: ${duration} seconds`;
+    });
 </script>
